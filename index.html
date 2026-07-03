@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fix &amp; Flip Department Dashboard</title>
+<style>
+:root{
+  --navy:#0f2544;
+  --navy-soft:#eef2f7;
+  --gold:#b8860b;
+  --gold-soft:#fbf1dd;
+  --emerald:#1e7f4f;
+  --emerald-soft:#e6f4ec;
+  --red:#b23a3a;
+  --red-soft:#fbe9e9;
+  --amber:#b8720a;
+  --amber-soft:#fdf1e0;
+  --blue:#2a5db0;
+  --blue-soft:#e9f0fb;
+  --purple:#6a4bab;
+  --purple-soft:#f0ecf9;
+  --text:#1c2530;
+  --text-dim:#5b6780;
+  --text-faint:#8b96ac;
+  --border:#e1e5eb;
+  --card:#ffffff;
+  --bg:#f4f6f9;
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,"Segoe UI",sans-serif;
+  padding:26px 30px 50px;
+}
+.wrap{max-width:1320px;margin:0 auto;}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;margin-bottom:20px;padding-bottom:16px;border-bottom:3px solid var(--navy);}
+.brand{display:flex;align-items:center;gap:14px;}
+.brand-mark{width:46px;height:46px;border-radius:8px;background:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;flex-shrink:0;}
+.brand h1{font-size:21px;font-weight:800;color:var(--navy);}
+.brand p{font-size:11.5px;color:var(--text-dim);margin-top:2px;}
+.topbar-right{text-align:right;font-size:11.5px;color:var(--text-dim);}
+.topbar-right .status{font-weight:700;color:var(--emerald);}
+.topbar-right .status.err{color:var(--red);}
+.refresh-btn{margin-top:6px;font-size:11px;font-weight:700;background:var(--navy);color:#fff;border:none;padding:6px 14px;border-radius:20px;cursor:pointer;}
+.refresh-btn:hover{background:#183866;}
+
+.section-head{font-size:13.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:var(--navy);background:var(--navy-soft);padding:8px 12px;border-radius:6px;margin:26px 0 12px;border-left:4px solid var(--navy);}
+.section-sub{font-size:11px;color:var(--text-faint);margin:-8px 0 12px 2px;}
+
+.pipeline-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+.stage-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;border-top:4px solid var(--navy);}
+.stage-card .count{font-size:30px;font-weight:800;color:var(--navy);line-height:1;}
+.stage-card .name{font-size:11px;font-weight:700;color:var(--text-dim);margin-top:6px;text-transform:uppercase;}
+.stage-card .dept{font-size:9.5px;color:var(--text-faint);margin-top:2px;text-transform:uppercase;letter-spacing:.4px;}
+.stage-card.acq{border-top-color:var(--blue);} .stage-card.ops{border-top-color:var(--amber);} .stage-card.sales{border-top-color:var(--emerald);}
+
+.flags-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;}
+.flag-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 12px;}
+.flag-card .fc-title{font-weight:700;font-size:11.5px;margin-bottom:6px;}
+.flag-card .fc-list{font-size:10.5px;color:var(--text-dim);line-height:1.7;max-height:100px;overflow:auto;}
+.flag-card.hold{border-left:4px solid var(--red);}
+.flag-card.unassigned{border-left:4px solid var(--amber);}
+
+.stage-detail-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:4px;}
+.stage-detail-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;}
+.stage-detail-card .sd-title{font-weight:800;font-size:10.5px;color:var(--navy);margin-bottom:6px;text-transform:uppercase;}
+.stage-detail-card .sd-list{font-size:10px;color:var(--text-dim);line-height:1.7;max-height:150px;overflow:auto;}
+.muted{color:var(--text-faint);}
+
+.handoff-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.handoff-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;}
+.handoff-card .lbl{font-size:10.5px;font-weight:700;color:var(--text-dim);text-transform:uppercase;}
+.handoff-card .count{font-size:26px;font-weight:800;color:var(--gold);margin:4px 0;}
+.handoff-card .items{font-size:10.5px;color:var(--text-faint);line-height:1.6;border-top:1px dashed var(--border);padding-top:6px;margin-top:6px;max-height:110px;overflow:auto;}
+
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.3px;color:#fff;background:var(--navy);padding:8px 10px;}
+td{padding:7px 10px;border-bottom:1px solid var(--border);}
+tr:nth-child(even) td{background:#fafbfc;}
+.tbl-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.right{text-align:right;}
+.pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;display:inline-block;}
+.pill.ok{background:var(--emerald-soft);color:var(--emerald);}
+.pill.warn{background:var(--amber-soft);color:var(--amber);}
+.pill.danger{background:var(--red-soft);color:var(--red);}
+.pill.info{background:var(--blue-soft);color:var(--blue);}
+
+.target-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;max-width:640px;}
+.target-card .tname{font-size:13px;font-weight:800;color:var(--navy);}
+.target-card .tline{font-size:12px;color:var(--text-dim);margin:8px 0;line-height:1.6;}
+.target-card .rationale{font-size:11px;color:var(--text-faint);line-height:1.5;margin-top:8px;}
+.badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:12px;float:right;}
+
+.pm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.pm-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center;}
+.pm-card .pname{font-size:12.5px;font-weight:800;color:var(--navy);}
+.pm-stats{display:flex;justify-content:space-around;margin-top:8px;}
+.pm-stats div{font-size:18px;font-weight:800;}
+.pm-stats span{display:block;font-size:8.5px;color:var(--text-faint);text-transform:uppercase;font-weight:600;}
+.pm-card .pm-list{margin-top:8px;padding-top:7px;border-top:1px dashed var(--border);font-size:9.8px;color:var(--text-dim);line-height:1.6;text-align:left;max-height:120px;overflow:auto;}
+
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);font-size:10.5px;color:var(--text-faint);line-height:1.6;}
+
+@media print{
+  body{background:#fff;padding:8px;}
+  .refresh-btn{display:none;}
+  .section-head{break-inside:avoid;}
+  .pipeline-row,.flags-row,.stage-detail-row,.handoff-row,.pm-grid,.target-card{break-inside:avoid;}
+}
+@media(max-width:1000px){
+  .pipeline-row,.stage-detail-row{grid-template-columns:repeat(3,1fr);}
+  .pm-grid{grid-template-columns:1fr 1fr;}
+  .handoff-row,.flags-row{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">FF</div>
+      <div><h1>Fix &amp; Flip Department Dashboard</h1><p>Acquisitions &middot; Operations &middot; Sales &mdash; live from Google Sheets</p></div>
+    </div>
+    <div class="topbar-right">
+      <div id="statusLine" class="status">Loading live data&hellip;</div>
+      <div id="asOfLine"></div>
+      <button class="refresh-btn" onclick="loadData()">Refresh Data</button>
+    </div>
+  </div>
+  <div id="app">Loading&hellip;</div>
+  <footer id="footerNote"></footer>
+</div>
+<script>
+/* ================= CONFIG ================= */
+const SHEET_ID = "1dNTo9XRtVoaVtrihWQ1rOLYLK9y4DmOVXt_i-e9XIFY";
+const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
+const PM_LIST = ["Ajay","Sai","Pradeep"]; // Krishna not yet counted as a full active PM
+const TARGET_PER_PM_BASE = 3;   // active rehab target per PM
+const TARGET_TOTAL_ACTIVE = PM_LIST.length * TARGET_PER_PM_BASE; // 9 with 3 PMs
+
+/* ================= CSV PARSING ================= */
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i], next = text[i+1];
+    if (inQuotes) {
+      if (c === '"' && next === '"') { field += '"'; i++; }
+      else if (c === '"') { inQuotes = false; }
+      else { field += c; }
+    } else {
+      if (c === '"') inQuotes = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\r') { /* skip */ }
+      else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else { field += c; }
+    }
+  }
+  if (field.length || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(c => c !== ''));
+}
+
+function parseDate(s) {
+  if (!s || !s.trim()) return null;
+  const m = s.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!m) return null;
+  return new Date(parseInt(m[3]), parseInt(m[1])-1, parseInt(m[2]));
+}
+
+function daysBetween(a, b) {
+  return Math.round((b - a) / 86400000);
+}
+
+function fmtDate(dt) {
+  if (!dt) return '—';
+  return dt.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+}
+
+/* ================= DATA MODEL ================= */
+let PROPERTIES = [];
+let LAST_MONTH_START, LAST_MONTH_END, LAST_MONTH_LABEL;
+
+function computeLastMonthRange() {
+  const now = new Date();
+  const firstOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const lastMonthEnd = new Date(firstOfThisMonth.getTime() - 86400000);
+  const lastMonthStart = new Date(lastMonthEnd.getFullYear(), lastMonthEnd.getMonth(), 1);
+  LAST_MONTH_START = lastMonthStart;
+  LAST_MONTH_END = lastMonthEnd;
+  LAST_MONTH_LABEL = lastMonthStart.toLocaleDateString('en-US', {month:'long', year:'numeric'});
+}
+function inLastMonth(d) {
+  return d && d >= LAST_MONTH_START && d <= LAST_MONTH_END;
+}
+
+async function loadData() {
+  const statusEl = document.getElementById('statusLine');
+  const asOfEl = document.getElementById('asOfLine');
+  const appEl = document.getElementById('app');
+  statusEl.textContent = 'Loading live data…';
+  statusEl.className = 'status';
+  try {
+    const res = await fetch(CSV_URL, {cache:'no-store'});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    const rows = parseCSV(text);
+    const headers = rows[0].map(h => h.trim());
+    const raw = rows.slice(1).map(r => {
+      const o = {};
+      headers.forEach((h, i) => o[h] = (r[i] || '').trim());
+      return o;
+    });
+    PROPERTIES = raw.map(r => ({
+      status: r['Status'],
+      property: r['Property'],
+      pm: r['PM'],
+      strategy: r['Strategy'],
+      bidWon: parseDate(r['Bid Won Date']),
+      closing: parseDate(r['Closing Date']),
+      rehabBudget: r['Rehab Budget'],
+      delivery: parseDate(r['Delivery Date']),
+      underContract: parseDate(r['Under Contract Date']),
+      lifeCycle: r['Life Cycle'],
+    })).filter(p => p.property);
+    computeLastMonthRange();
+    statusEl.textContent = '● Connected to Google Sheet';
+    statusEl.className = 'status';
+    asOfEl.textContent = 'Data as of ' + new Date().toLocaleString('en-US', {dateStyle:'medium', timeStyle:'short'});
+    renderAll();
+  } catch (err) {
+    statusEl.textContent = '⚠ Could not load live data';
+    statusEl.className = 'status err';
+    asOfEl.textContent = String(err.message || err);
+    appEl.innerHTML = '<div style="background:#fbe9e9;border:1px solid #e0b3b3;border-radius:8px;padding:20px;color:#7a2b2b;font-size:13px;">'
+      + '<b>Could not reach the Google Sheet.</b><br>Make sure it is shared as \'Anyone with the link can view\' (Share button, top right of the sheet), then click Refresh Data above. '
+      + 'If you are opening this file directly from disk, some browsers block this type of request — try hosting it (e.g. GitHub Pages) or opening it via a local server.</div>';
+    console.error(err);
+  }
+}
+
+/* ================= DERIVED HELPERS ================= */
+function flipRows() { return PROPERTIES.filter(p => p.strategy === 'Flip'); }
+function isRehabStage(p) { return p.status === 'Active Rehab' || p.status === 'Upcoming Delivery'; }
+
+function stageEntryDate(p) {
+  if (p.lifeCycle === 'Purchase') return p.bidWon;
+  if (p.lifeCycle === 'Under Rehab' || p.lifeCycle === 'Permits') return p.closing;
+  if (p.lifeCycle === 'Ready for listing') return p.delivery;
+  if (p.lifeCycle === 'Listed for Sale') return p.delivery;
+  if (p.lifeCycle === 'Under Contract') return p.underContract;
+  return null;
+}
+
+/* ================= RENDER ================= */
+function renderAll() {
+  const flip = flipRows();
+  const app = document.getElementById('app');
+
+  const stageOrder = ["Purchase","Under Rehab","Ready for listing","Listed for Sale","Under Contract"];
+  const stageDept = {"Purchase":"acq","Under Rehab":"ops","Ready for listing":"sales","Listed for Sale":"sales","Under Contract":"sales"};
+  const stageDeptLabel = {"Purchase":"Acquisitions","Under Rehab":"Operations","Ready for listing":"Sales","Listed for Sale":"Sales","Under Contract":"Sales"};
+  const stageCounts = {};
+  const stageProps = {};
+  stageOrder.forEach(s => {
+    stageProps[s] = flip.filter(p => p.lifeCycle === s);
+    stageCounts[s] = stageProps[s].length;
+  });
+
+  const onHold = PROPERTIES.filter(p => p.status === 'On Hold');
+  const unassigned = flip.filter(p => p.status === 'Under Purchase' && (p.pm === 'Not assigned yet' || !p.pm));
+
+  const bidWonLM = flip.filter(p => inLastMonth(p.bidWon));
+  const closedLM = flip.filter(p => p.status !== 'Under Purchase' && inLastMonth(p.closing));
+  const deliveredLM = flip.filter(p => p.status === 'Delivered' && inLastMonth(p.delivery));
+  const contractLM = flip.filter(p => inLastMonth(p.underContract));
+
+  const rehabActive = flip.filter(isRehabStage);       // Active Rehab + Upcoming Delivery, firm-wide
+  const upcomingAll = flip.filter(p => p.status === 'Upcoming Delivery');
+  const underPurchase = flip.filter(p => p.status === 'Under Purchase');
+  const netActiveFirm = rehabActive.length - upcomingAll.length;
+  const effectivePipeline = netActiveFirm + underPurchase.length;
+  const acquisitionGap = Math.max(0, TARGET_TOTAL_ACTIVE - effectivePipeline);
+
+  let html = '';
+
+  // ---- LIFECYCLE PIPELINE ----
+  html += `<div class="section-head">Lifecycle Pipeline</div>`;
+  html += `<div class="section-sub">Summary of Lifecycle</div>`;
+  html += `<div class="pipeline-row">`;
+  stageOrder.forEach(s => {
+    html += `<div class="stage-card ${stageDept[s]}"><div class="count">${stageCounts[s]}</div><div class="name">${s}</div><div class="dept">${stageDeptLabel[s]}</div></div>`;
+  });
+  html += `</div>`;
+  html += `<div class="flags-row">`;
+  html += `<div class="flag-card hold"><div class="fc-title">On Hold (${onHold.length})</div><div class="fc-list">`
+    + (onHold.map(p => `<b>${p.property}</b> — ${p.pm} — ${p.lifeCycle}`).join('<br>') || '<span class="muted">None</span>') + `</div></div>`;
+  html += `<div class="flag-card unassigned"><div class="fc-title">Awaiting PM Assignment (${unassigned.length})</div><div class="fc-list">`
+    + (unassigned.map(p => `<b>${p.property}</b> — expected close ${fmtDate(p.closing)}`).join('<br>') || '<span class="muted">None</span>') + `</div></div>`;
+  html += `</div>`;
+
+  // ---- PROPERTIES BY STAGE ----
+  html += `<div class="section-head">Properties by Stage</div>`;
+  html += `<div class="section-sub">Which properties are in each stage right now</div>`;
+  html += `<div class="stage-detail-row">`;
+  stageOrder.forEach(s => {
+    const list = stageProps[s];
+    html += `<div class="stage-detail-card"><div class="sd-title">${s} (${list.length})</div><div class="sd-list">`
+      + (list.map(p => p.property).join('<br>') || '<span class="muted">None</span>') + `</div></div>`;
+  });
+  html += `</div>`;
+
+  // ---- DEPARTMENT HANDOFFS ----
+  html += `<div class="section-head">Department Handoffs — ${LAST_MONTH_LABEL}</div>`;
+  html += `<div class="section-sub">Properties that moved from one department to the next, last month</div>`;
+  html += `<div class="handoff-row">`;
+  const handoffs = [
+    ["Bids Won (Purchase)", bidWonLM],
+    ["Closed → Operations", closedLM],
+    ["Delivered → Sales", deliveredLM],
+    ["Sales → Under Contract", contractLM],
+  ];
+  handoffs.forEach(([label, list]) => {
+    html += `<div class="handoff-card"><div class="lbl">${label}</div><div class="count">${list.length}</div>`;
+    html += `<div class="items">${list.map(p => p.property).join('<br>') || '<span style=\"color:#b7c0cf\">None</span>'}</div></div>`;
+  });
+  html += `</div>`;
+
+  // ---- PM LOAD ----
+  html += `<div class="section-head">PM Load</div>`;
+  html += `<div class="section-sub">Current Active = Active Rehab + Upcoming Deliveries. Net Active = Current Active minus Upcoming Deliveries.</div>`;
+  html += `<div class="pm-grid">`;
+  PM_LIST.forEach(pm => {
+    const pmProps = rehabActive.filter(p => p.pm === pm);
+    const currentActive = pmProps.length;
+    const upcoming = pmProps.filter(p => p.status === 'Upcoming Delivery').length;
+    const netActive = currentActive - upcoming;
+    html += `<div class="pm-card"><div class="pname">${pm}</div><div class="pm-stats">`
+      + `<div>${currentActive}<span>Current Active</span></div>`
+      + `<div>${upcoming}<span>Upcoming</span></div>`
+      + `<div>${netActive}<span>Net Active</span></div>`
+      + `</div>`
+      + `<div class="pm-list">${pmProps.map(p => `${p.property} — <span class="muted">${p.status}</span>`).join('<br>') || '<span class="muted">No active properties</span>'}</div>`
+      + `</div>`;
+  });
+  html += `</div>`;
+
+  // ---- DEPARTMENT TARGETS & GUIDELINES (Acquisitions only) ----
+  html += `<div class="section-head">Department Targets &amp; Guidelines</div>`;
+  html += `<div class="section-sub">Our acquisitions plan for the coming weeks</div>`;
+  html += `<div class="target-card">`;
+  html += `<span class="badge" style="background:${acquisitionGap===0?'#e6f4ec':'#fdf1e0'};color:${acquisitionGap===0?'#1e7f4f':'#b8720a'}">${acquisitionGap===0?'Pipeline at target':'Acquire '+acquisitionGap+' more'}</span>`;
+  html += `<div class="tname">Acquisitions</div>`;
+  html += `<div class="tline">Our current Active Rehab total is <b>${rehabActive.length}</b>, of which <b>${upcomingAll.length}</b> ${upcomingAll.length===1?'is an':'are'} Upcoming Deliver${upcomingAll.length===1?'y':'ies'}. That leaves <b>${netActiveFirm}</b> ongoing active rehab${netActiveFirm===1?'':'s'}, and we have <b>${underPurchase.length}</b> ${underPurchase.length===1?'property':'properties'} currently Under Purchase — making the total pipeline <b>${effectivePipeline}</b>, against our target of <b>${TARGET_TOTAL_ACTIVE}</b> (${PM_LIST.length} PMs &times; ${TARGET_PER_PM_BASE} active each).</div>`;
+  html += `<div class="rationale">${acquisitionGap>0 ? `We will be short by <b>${acquisitionGap}</b> propert${acquisitionGap===1?'y':'ies'} — acquire ${acquisitionGap} more to stay on target.` : 'Pipeline is at target — no new acquisitions required right now.'}${unassigned.length>0 ? ` Also: <b>${unassigned.length}</b> under-purchase propert${unassigned.length===1?'y needs':'ies need'} a PM assigned before closing.` : ''}</div>`;
+  html += `</div>`;
+
+  // ---- FULL PROPERTY LIST ----
+  html += `<div class="section-head">Full Property List</div>`;
+  html += `<div class="section-sub">${flip.length} flip properties (rentals excluded from this view)</div>`;
+  html += `<div class="tbl-card"><table><tr><th>Property</th><th>PM</th><th>Status</th><th>Life Cycle</th><th>Rehab Budget</th><th class="right">Relevant Date</th></tr>`;
+  flip.slice().sort((a,b) => stageOrder.indexOf(a.lifeCycle) - stageOrder.indexOf(b.lifeCycle)).forEach(p => {
+    const keyDate = p.status === 'Under Purchase' ? fmtDate(p.closing) : (stageEntryDate(p) ? fmtDate(stageEntryDate(p)) : '—');
+    const budget = p.status === 'Under Purchase' && p.rehabBudget ? ('$' + p.rehabBudget) : '—';
+    html += `<tr><td><b>${p.property}</b></td><td>${p.pm}</td><td>${p.status}</td><td><span class="pill info">${p.lifeCycle}</span></td><td>${budget}</td><td class="right">${keyDate}</td></tr>`;
+  });
+  html += `</table></div>`;
+
+  document.getElementById('footerNote').innerHTML =
+    'Rentals are excluded from all counts above. Krishna is not yet counted as a full active PM in the targets above. '
+    + 'Acquisitions target = ' + PM_LIST.length + ' PMs × ' + TARGET_PER_PM_BASE + ' active rehab each = ' + TARGET_TOTAL_ACTIVE + '. '
+    + 'Data pulled live from Google Sheets on each page load / Refresh Data click.';
+
+  app.innerHTML = html;
+}
+
+document.addEventListener('DOMContentLoaded', loadData);
+</script>
+</body>
+</html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
